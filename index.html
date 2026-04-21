@@ -1,0 +1,2875 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>White Park — Коттеджный посёлок</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #2D4A2D;
+    --green-light: #3D6B3D;
+    --gold: #C5A55A;
+    --gold-light: #D4B97A;
+    --cream: #F8F5EF;
+    --dark: #1A1A1A;
+    --gray: #6B6B6B;
+    --gray-light: #E8E4DC;
+    --white: #FFFFFF;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--dark);
+    background: var(--white);
+  }
+
+  h1, h2, h3, h4 { font-family: 'Playfair Display', serif; line-height: 1.25; }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(197,165,90,0.2);
+    padding: 0 40px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 2px;
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--gold); }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--dark);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  .nav-cta {
+    background: var(--gold);
+    color: var(--white) !important;
+    padding: 10px 24px;
+    border-radius: 4px;
+    transition: background 0.2s !important;
+  }
+
+  .nav-cta:hover { background: var(--green) !important; color: var(--white) !important; }
+
+  /* HERO */
+  .hero {
+    height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #1a2d1a 0%, #2d4a2d 40%, #1a3a2a 100%);
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(10,20,10,0.85) 0%, rgba(10,20,10,0.4) 60%, transparent 100%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 0 80px;
+    max-width: 700px;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    border: 1px solid var(--gold);
+    padding: 6px 16px;
+    border-radius: 2px;
+  }
+
+  .hero h1 {
+    font-size: clamp(48px, 6vw, 80px);
+    color: var(--white);
+    font-weight: 700;
+    margin-bottom: 8px;
+    line-height: 1.1;
+  }
+
+  .hero-subtitle {
+    font-size: clamp(20px, 3vw, 32px);
+    color: var(--gold-light);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    margin-bottom: 24px;
+  }
+
+  .hero-desc {
+    color: rgba(255,255,255,0.8);
+    font-size: 16px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+    max-width: 520px;
+  }
+
+  .hero-badges {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+
+  .hero-badge {
+    color: rgba(255,255,255,0.9);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero-badge::before {
+    content: '✦';
+    color: var(--gold);
+    font-size: 10px;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 16px 36px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: all 0.25s;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-gold {
+    background: var(--gold);
+    color: var(--white);
+  }
+
+  .btn-gold:hover { background: #b8913f; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(197,165,90,0.4); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--white);
+    border: 2px solid rgba(255,255,255,0.4);
+  }
+
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,255,255,0.5);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.5), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* SECTIONS */
+  section { padding: 100px 80px; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: clamp(32px, 4vw, 52px);
+    color: var(--green);
+    margin-bottom: 24px;
+  }
+
+  .section-desc {
+    color: var(--gray);
+    font-size: 17px;
+    line-height: 1.8;
+    max-width: 680px;
+  }
+
+  /* ABOUT */
+  .about { background: var(--cream); }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+    margin-top: 60px;
+  }
+
+  .location-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .location-table tr {
+    border-bottom: 1px solid var(--gray-light);
+  }
+
+  .location-table td {
+    padding: 14px 0;
+    font-size: 15px;
+  }
+
+  .location-table td:first-child {
+    color: var(--gray);
+    font-weight: 500;
+    width: 55%;
+  }
+
+  .location-table td:last-child {
+    color: var(--dark);
+    font-weight: 600;
+  }
+
+  .infra-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 40px;
+  }
+
+  .infra-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--dark);
+    line-height: 1.5;
+  }
+
+  .infra-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+
+  /* TURNKEY */
+  .turnkey { background: var(--green); }
+
+  .turnkey .section-title { color: var(--white); }
+  .turnkey .section-label { color: var(--gold); }
+  .turnkey .section-desc { color: rgba(255,255,255,0.75); }
+
+  .turnkey-features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 60px;
+  }
+
+  .feature-card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 32px;
+  }
+
+  .feature-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+
+  .feature-card h4 {
+    font-size: 17px;
+    color: var(--gold-light);
+    margin-bottom: 10px;
+  }
+
+  .feature-card p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.6;
+  }
+
+  /* MODELS */
+  .models { background: var(--white); padding-top: 80px; }
+
+  .models-header {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+
+  .models-header .section-desc { margin: 0 auto; text-align: center; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--gray-light);
+    margin-bottom: 60px;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 20px 24px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--gray);
+    position: relative;
+    transition: color 0.2s;
+    white-space: nowrap;
+    min-width: 180px;
+  }
+
+  .tab-btn::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transition: transform 0.25s;
+  }
+
+  .tab-btn.active { color: var(--green); }
+  .tab-btn.active::after { transform: scaleX(1); }
+  .tab-btn:hover { color: var(--green); }
+
+  .tab-price {
+    display: block;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    margin-top: 4px;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .house-detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .house-gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .house-gallery img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .house-gallery img:hover { transform: scale(1.02); }
+
+  .house-gallery img.wide {
+    grid-column: 1 / -1;
+    height: 320px;
+  }
+
+  .house-info h2 {
+    font-size: 36px;
+    color: var(--green);
+    margin-bottom: 8px;
+  }
+
+  .house-price {
+    font-size: 28px;
+    color: var(--gold);
+    font-weight: 700;
+    font-family: 'Playfair Display', serif;
+    margin-bottom: 16px;
+  }
+
+  .house-specs {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .spec {
+    text-align: center;
+    padding: 16px 20px;
+    background: var(--cream);
+    border-radius: 6px;
+    min-width: 100px;
+  }
+
+  .spec-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--green);
+    font-family: 'Playfair Display', serif;
+    display: block;
+  }
+
+  .spec-label {
+    font-size: 12px;
+    color: var(--gray);
+    display: block;
+    margin-top: 4px;
+  }
+
+  .house-desc {
+    color: var(--gray);
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+
+  .include-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--dark);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .include-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+
+  .include-list li {
+    font-size: 14px;
+    color: var(--dark);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+  }
+
+  .include-list li::before {
+    content: '✓';
+    color: var(--gold);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* Plan */
+  .plan-section { margin-top: 40px; }
+
+  .plan-section h3 {
+    font-size: 22px;
+    color: var(--green);
+    margin-bottom: 20px;
+  }
+
+  .plan-img {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--gray-light);
+  }
+
+  .plan-rooms {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .plan-room {
+    font-size: 13px;
+    color: var(--gray);
+    padding: 8px 12px;
+    background: var(--cream);
+    border-radius: 4px;
+  }
+
+  .plan-room strong {
+    color: var(--dark);
+    font-weight: 600;
+  }
+
+  /* Interior gallery */
+  .interior-gallery {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 30px;
+  }
+
+  .interior-gallery img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .interior-gallery img:hover { transform: scale(1.02); }
+
+  /* MORTGAGE */
+  .mortgage { background: var(--cream); }
+
+  .mortgage-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    margin-top: 60px;
+  }
+
+  .mortgage-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 48px;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.06);
+  }
+
+  .mortgage-card h3 {
+    font-size: 26px;
+    color: var(--green);
+    margin-bottom: 32px;
+  }
+
+  .mortgage-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--gray-light);
+  }
+
+  .mortgage-row:last-child { border-bottom: none; }
+
+  .mortgage-row .label {
+    font-size: 14px;
+    color: var(--gray);
+  }
+
+  .mortgage-row .value {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--green);
+  }
+
+  .mortgage-note {
+    font-size: 14px;
+    color: var(--gray);
+    line-height: 1.7;
+  }
+
+  .mortgage-note h3 {
+    font-size: 26px;
+    color: var(--green);
+    margin-bottom: 20px;
+  }
+
+  .mortgage-note p { margin-bottom: 16px; }
+
+  .guarantee {
+    background: var(--green);
+    color: var(--white);
+    border-radius: 8px;
+    padding: 24px;
+    margin-top: 24px;
+  }
+
+  .guarantee h4 {
+    font-size: 18px;
+    color: var(--gold-light);
+    margin-bottom: 12px;
+  }
+
+  .guarantee p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.6;
+  }
+
+  /* INTERIOR PACKAGE */
+  .interior-pkg { background: var(--white); }
+
+  .pkg-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 60px;
+  }
+
+  .pkg-card {
+    border: 1px solid var(--gray-light);
+    border-radius: 10px;
+    padding: 32px;
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+
+  .pkg-card:hover {
+    box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+    border-color: var(--gold);
+  }
+
+  .pkg-card .icon { font-size: 36px; margin-bottom: 16px; }
+  .pkg-card h4 { font-size: 18px; color: var(--green); margin-bottom: 12px; }
+  .pkg-card p { font-size: 14px; color: var(--gray); line-height: 1.6; }
+
+  /* CTA */
+  .cta {
+    background: var(--green);
+    text-align: center;
+    padding: 100px 80px;
+  }
+
+  .cta .section-label { color: var(--gold); }
+  .cta h2 { font-size: clamp(36px, 4vw, 56px); color: var(--white); margin-bottom: 20px; }
+  .cta p { color: rgba(255,255,255,0.75); font-size: 17px; max-width: 560px; margin: 0 auto 48px; }
+
+  .cta-form {
+    display: flex;
+    gap: 16px;
+    max-width: 600px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .cta-form input {
+    flex: 1;
+    min-width: 200px;
+    padding: 16px 20px;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    color: var(--white);
+    font-size: 15px;
+    font-family: 'Outfit', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .cta-form input::placeholder { color: rgba(255,255,255,0.5); }
+  .cta-form input:focus { border-color: var(--gold); }
+
+  .cta-note {
+    margin-top: 20px;
+    color: rgba(255,255,255,0.4);
+    font-size: 12px;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark);
+    color: rgba(255,255,255,0.6);
+    padding: 48px 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  .footer-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--white);
+    letter-spacing: 2px;
+  }
+
+  .footer-brand span { color: var(--gold); }
+
+  .footer-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--gold); }
+
+  .footer-copy {
+    font-size: 13px;
+    color: rgba(255,255,255,0.35);
+  }
+
+  /* HERO GHOST LETTER */
+  .hero-ghost {
+    position: absolute;
+    right: -4%;
+    bottom: -12%;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(300px, 45vw, 680px);
+    font-weight: 700;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(197,165,90,0.07);
+    line-height: 1;
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+    animation: ghostDrift 18s ease-in-out infinite;
+  }
+  @keyframes ghostDrift {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-20px) rotate(-1deg); }
+  }
+
+  /* HERO COORDINATES */
+  .hero-coords {
+    position: absolute;
+    bottom: 48px;
+    right: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    z-index: 3;
+  }
+  .hero-coords span {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.3);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+  }
+  .hero-coords strong {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: rgba(197,165,90,0.6);
+    font-weight: 400;
+  }
+
+  /* STATS STRIP */
+  .stats-strip {
+    background: var(--dark);
+    padding: 0;
+    overflow: hidden;
+  }
+  .stats-inner {
+    display: flex;
+    align-items: stretch;
+  }
+  .stat-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 24px;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    transition: background 0.3s;
+    cursor: default;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-item:hover { background: rgba(197,165,90,0.06); }
+  .stat-item:hover .stat-num { color: var(--gold-light); }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+    transition: color 0.3s;
+  }
+  .stat-unit {
+    font-size: 14px;
+    color: var(--gold);
+    font-weight: 500;
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+  .stat-desc {
+    font-size: 12px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 6px;
+    font-weight: 300;
+  }
+
+  /* DIAGONAL SECTION ENTRIES */
+  .about {
+    position: relative;
+    clip-path: polygon(0 48px, 100% 0, 100% 100%, 0 100%);
+    margin-top: -48px;
+    padding-top: 148px;
+  }
+  .models {
+    position: relative;
+    clip-path: polygon(0 0, 100% 48px, 100% 100%, 0 100%);
+    padding-top: 148px;
+  }
+  .interior-pkg {
+    clip-path: polygon(0 48px, 100% 0, 100% 100%, 0 100%);
+    margin-top: -48px;
+    padding-top: 148px;
+  }
+
+  /* ENHANCED HERO TYPOGRAPHY */
+  .hero h1 {
+    letter-spacing: -2px;
+    text-shadow: 0 2px 40px rgba(0,0,0,0.5);
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold-light);
+    -webkit-text-stroke: 0;
+  }
+
+  /* SECTION LABEL UPGRADE */
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.7;
+  }
+
+  /* GOLD BUTTON SHIMMER */
+  .btn-gold {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-gold::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.5s ease;
+  }
+  .btn-gold:hover::after { left: 160%; }
+
+  /* MORTGAGE CARD UPGRADE */
+  .mortgage-card {
+    position: relative;
+    overflow: hidden;
+  }
+  .mortgage-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+  }
+
+  /* ABOUT GRID STATS */
+  .about-stats {
+    display: flex;
+    gap: 0;
+    margin-bottom: 56px;
+    border: 1px solid var(--gray-light);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .about-stat {
+    flex: 1;
+    padding: 28px 24px;
+    border-right: 1px solid var(--gray-light);
+    text-align: center;
+  }
+  .about-stat:last-child { border-right: none; }
+  .about-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--green);
+    display: block;
+    line-height: 1;
+  }
+  .about-stat-label {
+    font-size: 12px;
+    color: var(--gray);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 768px) {
+    .stats-inner { flex-wrap: wrap; }
+    .stat-item { flex: 1 1 50%; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .hero-coords { display: none; }
+    .hero-ghost { display: none; }
+    .about, .models, .interior-pkg { clip-path: none; margin-top: 0; padding-top: 64px; }
+    .about-stats { flex-wrap: wrap; }
+    .about-stat { flex: 1 1 50%; }
+  }
+
+  /* ROUTE MAP SECTION */
+  .route-section { background: var(--dark); padding: 100px 80px; }
+  .route-section .section-label::before { background: var(--gold); }
+  .route-section .section-title { color: var(--white); }
+  .route-section .section-title::after { background: var(--gold); }
+  .route-section .section-desc { color: rgba(255,255,255,0.5); }
+
+  .route-layout {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 40px;
+    margin-top: 56px;
+    align-items: start;
+  }
+
+  .route-panel { display: flex; flex-direction: column; gap: 20px; }
+
+  /* Route switcher buttons */
+  .route-switcher { display: flex; flex-direction: column; gap: 10px; }
+  .route-switch-btn {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 14px;
+    row-gap: 2px;
+    align-items: center;
+    padding: 16px 18px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.03);
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+  .route-switch-btn:hover { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.14); }
+  .route-switch-btn.active { border-color: rgba(197,165,90,0.4); background: rgba(197,165,90,0.06); }
+  .route-switch-btn[data-route="m2"].active { border-color: rgba(93,184,200,0.4); background: rgba(93,184,200,0.06); }
+
+  .rsb-highway {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700;
+    color: rgba(255,255,255,0.4);
+    grid-row: 1 / 3;
+    grid-column: 1;
+    transition: color 0.2s;
+    line-height: 1;
+    padding-right: 4px;
+  }
+  .route-switch-btn.active .rsb-highway { color: var(--gold-light); }
+  .route-switch-btn[data-route="m2"].active .rsb-highway { color: #5db8c8; }
+
+  .rsb-name {
+    font-size: 14px; font-weight: 600;
+    color: rgba(255,255,255,0.75);
+    grid-row: 1; grid-column: 2;
+  }
+  .rsb-stats {
+    font-size: 12px; color: rgba(255,255,255,0.35);
+    grid-row: 2; grid-column: 2;
+    letter-spacing: 0.3px;
+  }
+  .rsb-color {
+    width: 10px; height: 10px; border-radius: 50%;
+    grid-row: 1 / 3; grid-column: 3; flex-shrink: 0;
+  }
+  .rsb-color-m4 { background: #c5a55a; box-shadow: 0 0 8px rgba(197,165,90,0.6); }
+  .rsb-color-m2 { background: #5db8c8; box-shadow: 0 0 8px rgba(93,184,200,0.6); }
+
+  /* Steps */
+  .route-steps { display: flex; flex-direction: column; }
+  .route-steps.hidden { display: none; }
+
+  .route-step {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 10px 12px; border-radius: 8px;
+    cursor: pointer; transition: background 0.18s;
+  }
+  .route-step:hover, .route-step.active { background: rgba(255,255,255,0.05); }
+
+  .step-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 5px;
+    background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.2);
+    transition: all 0.2s;
+  }
+  .route-step.active .step-dot,
+  .step-dot-start, .step-dot-end {
+    background: var(--gold); border-color: var(--gold);
+    box-shadow: 0 0 8px rgba(197,165,90,0.5);
+  }
+  .step-dot-end { background: var(--green-light); border-color: var(--green-light); }
+  .step-dot-m4 { background: #c5a55a !important; border-color: #c5a55a !important; box-shadow: 0 0 8px rgba(197,165,90,0.6); }
+  .step-dot-m2 { background: #5db8c8 !important; border-color: #5db8c8 !important; box-shadow: 0 0 8px rgba(93,184,200,0.6); }
+
+  .step-line {
+    width: 1px; height: 18px; margin-left: 16px;
+  }
+  .step-line-m4 { background: linear-gradient(to bottom, rgba(197,165,90,0.5), rgba(197,165,90,0.1)); }
+  .step-line-m2 { background: linear-gradient(to bottom, rgba(93,184,200,0.5), rgba(93,184,200,0.1)); }
+
+  .step-body { flex: 1; }
+  .step-title { font-size: 14px; font-weight: 600; color: var(--white); margin-bottom: 2px; }
+  .step-desc { font-size: 12px; color: rgba(255,255,255,0.4); line-height: 1.5; }
+  .step-tag {
+    display: inline-block; margin-top: 5px; font-size: 11px;
+    font-weight: 500; padding: 2px 9px; border-radius: 10px;
+  }
+  .step-tag-m4 { color: #c5a55a; background: rgba(197,165,90,0.1); border: 1px solid rgba(197,165,90,0.2); }
+  .step-tag-m2 { color: #5db8c8; background: rgba(93,184,200,0.1); border: 1px solid rgba(93,184,200,0.2); }
+  .step-tag-end { color: #6db86d; background: rgba(45,74,45,0.3); border: 1px solid rgba(109,184,109,0.25); }
+
+  /* Nav buttons */
+  .route-nav-btns { display: flex; flex-direction: column; gap: 0; }
+  .route-nav-btn { width: 100%; text-align: center; }
+  .route-nav-btn.hidden { display: none; }
+
+  /* Map wrap */
+  .route-map-wrap {
+    position: relative; border-radius: 14px;
+    overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+  }
+  #route-map { height: 560px; width: 100%; background: #111; }
+
+  .map-legend-overlay {
+    position: absolute; top: 16px; left: 16px;
+    background: rgba(10,10,10,0.88); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px; padding: 10px 14px;
+    display: flex; flex-direction: column; gap: 7px;
+    z-index: 999; pointer-events: none;
+  }
+  .map-leg-item {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 12px; color: rgba(255,255,255,0.7);
+    font-family: 'Outfit', sans-serif;
+  }
+  .map-leg-line {
+    display: inline-block; width: 28px; height: 3px; border-radius: 2px; flex-shrink: 0;
+  }
+  .map-leg-m4 { background: #c5a55a; box-shadow: 0 0 6px rgba(197,165,90,0.6); }
+  .map-leg-m2 { background: #5db8c8; box-shadow: 0 0 6px rgba(93,184,200,0.6); }
+
+  .map-badge-village {
+    position: absolute; bottom: 16px; left: 16px;
+    background: rgba(10,10,10,0.88); backdrop-filter: blur(8px);
+    border: 1px solid rgba(197,165,90,0.3);
+    color: rgba(255,255,255,0.85); font-size: 13px;
+    font-family: 'Outfit', sans-serif;
+    padding: 8px 16px; border-radius: 6px;
+    pointer-events: none; z-index: 999;
+  }
+
+
+  @media (max-width: 1024px) {
+    .route-layout { grid-template-columns: 1fr; }
+    .route-section { padding: 80px 40px; }
+    #route-map { height: 440px; }
+  }
+  @media (max-width: 768px) {
+    .route-section { padding: 64px 24px; }
+    #route-map { height: 360px; }
+    .route-switcher { flex-direction: row; }
+    .route-switch-btn { flex: 1; }
+    .rsb-stats { display: none; }
+  }
+
+  /* REVEAL ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.08s; }
+  .reveal-delay-2 { transition-delay: 0.16s; }
+  .reveal-delay-3 { transition-delay: 0.24s; }
+  .reveal-delay-4 { transition-delay: 0.32s; }
+  .reveal-delay-5 { transition-delay: 0.40s; }
+  .reveal-delay-6 { transition-delay: 0.48s; }
+
+  /* HERO TEXTURE & ENHANCEMENTS */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+    mix-blend-mode: overlay;
+    opacity: 0.35;
+  }
+
+  .hero-content { z-index: 3; }
+  .hero-scroll { z-index: 3; }
+
+  /* DECORATIVE HERO LINE */
+  .hero-line {
+    position: absolute;
+    right: 8%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 35vh;
+    background: linear-gradient(to bottom, transparent, rgba(197,165,90,0.5), transparent);
+    z-index: 2;
+  }
+  .hero-line::before, .hero-line::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0.7;
+  }
+  .hero-line::before { top: 0; }
+  .hero-line::after { bottom: 0; }
+
+  /* ENHANCED FEATURE CARDS */
+  .feature-card {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s, border-color 0.3s;
+  }
+  .feature-card:hover {
+    transform: translateY(-6px);
+    background: rgba(255,255,255,0.13);
+    border-color: rgba(197,165,90,0.4);
+  }
+
+  /* ENHANCED SPEC */
+  .spec {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .spec:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(45,74,45,0.12);
+  }
+
+  /* SECTION DIVIDER */
+  .section-title::after {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 2px;
+    background: var(--gold);
+    margin-top: 16px;
+  }
+  .models-header .section-title::after,
+  .cta .section-title::after {
+    margin: 16px auto 0;
+  }
+  .turnkey .section-title::after {
+    background: rgba(197,165,90,0.6);
+  }
+
+  /* NAV scroll shrink */
+  nav.scrolled {
+    height: 58px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+  }
+  nav { transition: height 0.3s ease, box-shadow 0.3s ease; }
+
+  /* SITE PLAN */
+  .site-plan { background: var(--cream); }
+
+  .plan-wrap {
+    margin-top: 48px;
+    position: relative;
+  }
+  .plan-map {
+    width: 100%;
+    border-radius: 12px;
+    display: block;
+    cursor: zoom-in;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 8px 48px rgba(0,0,0,0.12);
+  }
+  .plan-map:hover {
+    transform: scale(1.01);
+    box-shadow: 0 16px 64px rgba(0,0,0,0.18);
+  }
+  .plan-legend {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    padding: 16px 24px;
+    background: var(--white);
+    border-radius: 8px;
+    border: 1px solid var(--gray-light);
+  }
+  .plan-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--gray);
+  }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .plan-facts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 40px;
+    border: 1px solid var(--gray-light);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--white);
+  }
+  .plan-fact {
+    padding: 32px 24px;
+    text-align: center;
+    border-right: 1px solid var(--gray-light);
+    transition: background 0.2s;
+  }
+  .plan-fact:last-child { border-right: none; }
+  .plan-fact:hover { background: var(--cream); }
+  .plan-fact-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--green);
+    display: block;
+    line-height: 1;
+  }
+  .plan-fact-label {
+    font-size: 13px;
+    color: var(--gray);
+    display: block;
+    margin-top: 8px;
+    letter-spacing: 0.3px;
+  }
+  @media (max-width: 768px) {
+    .plan-facts { grid-template-columns: repeat(2, 1fr); }
+    .plan-fact:nth-child(2) { border-right: none; }
+    .plan-fact:nth-child(1),
+    .plan-fact:nth-child(2) { border-bottom: 1px solid var(--gray-light); }
+    .plan-legend { gap: 14px; }
+  }
+
+  /* GALLERY PORTRAIT FIX — ДжаоДом images are 525×700 */
+  #tab-jao103 .house-gallery img:not(.wide),
+  #tab-jao77 .house-gallery img:not(.wide),
+  #tab-jao65 .house-gallery img:not(.wide) {
+    height: 300px;
+    object-position: top;
+  }
+  #tab-jao103 .house-gallery img.wide,
+  #tab-jao77 .house-gallery img.wide {
+    height: 480px;
+    object-position: top;
+  }
+  #tab-jao103 .interior-gallery img,
+  #tab-jao77 .interior-gallery img,
+  #tab-jao65 .interior-gallery img {
+    height: 260px;
+    object-position: top;
+  }
+  /* image32 (ДжаоДом 65 wide) is actually landscape 700×393 — keep standard */
+  #tab-jao65 .house-gallery img.wide {
+    height: 300px;
+    object-position: center;
+  }
+
+  /* SPECS SECTION */
+  .specs { background: var(--white); }
+
+  .specs-table-wrap {
+    overflow-x: auto;
+    margin-top: 56px;
+    border-radius: 12px;
+    border: 1px solid var(--gray-light);
+    box-shadow: 0 4px 40px rgba(0,0,0,0.04);
+  }
+  .specs-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+  }
+  .specs-table thead th {
+    padding: 22px 28px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: var(--green);
+    color: rgba(255,255,255,0.7);
+    border-right: 1px solid rgba(255,255,255,0.1);
+    white-space: nowrap;
+  }
+  .specs-table thead th:not(:first-child) {
+    color: var(--white);
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .specs-table thead th.col-highlight {
+    background: var(--gold);
+    color: var(--white);
+  }
+  .specs-table td {
+    padding: 15px 28px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--gray-light);
+    border-right: 1px solid var(--gray-light);
+    color: var(--dark);
+    vertical-align: middle;
+    line-height: 1.5;
+  }
+  .specs-table td:first-child {
+    color: var(--gray);
+    font-weight: 500;
+    background: #fafaf8;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+  .specs-table td:last-child { border-right: none; }
+  .specs-table tr:last-child td { border-bottom: none; }
+  .specs-table tr:hover td { background: #f7f5ef; }
+  .specs-table tr:hover td:first-child { background: #f0ede5; }
+  .specs-table .group-header td {
+    background: var(--cream);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    padding: 10px 28px;
+    border-bottom: 1px solid var(--gray-light);
+  }
+  .specs-table .price-row td {
+    background: var(--cream);
+    font-weight: 700;
+    font-size: 15px;
+    padding: 20px 28px;
+  }
+  .specs-table .price-row td:not(:first-child) {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--green);
+  }
+  .specs-check { color: var(--gold); font-weight: 700; font-size: 16px; }
+  .specs-dash { color: #ccc; }
+  .specs-badge {
+    display: inline-block;
+    background: rgba(45,74,45,0.08);
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* SPEC PANELS */
+  .spec-panel { display: none; }
+  .spec-panel.active { display: block; }
+
+  .spec-header {
+    background: var(--green);
+    border-radius: 10px;
+    padding: 36px 40px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .spec-header-price {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 44px);
+    color: var(--gold-light);
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .spec-header-tags {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .spec-header-tags span {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.9);
+    font-size: 13px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .spec-groups {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  .spec-group {
+    border: 1px solid var(--gray-light);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .spec-group-title {
+    background: var(--cream);
+    padding: 11px 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border-bottom: 1px solid var(--gray-light);
+  }
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 11px 20px;
+    border-bottom: 1px solid var(--gray-light);
+    font-size: 14px;
+    transition: background 0.15s;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-row:hover { background: #fafaf8; }
+  .spec-row span:first-child { color: var(--gray); font-size: 13px; }
+  .spec-row span:last-child { color: var(--dark); font-weight: 500; text-align: right; flex-shrink: 0; }
+
+  .spec-highlight {
+    background: var(--cream);
+    border: 1px solid var(--gray-light);
+    border-left: 3px solid var(--gold);
+    border-radius: 8px;
+    padding: 28px 32px;
+    margin-bottom: 0;
+  }
+  .spec-highlight-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 18px;
+  }
+  .spec-highlight ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .spec-highlight li {
+    font-size: 14px;
+    color: var(--dark);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+  }
+  .spec-highlight li::before {
+    content: '✦';
+    color: var(--gold);
+    font-size: 9px;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 900px) {
+    .spec-groups { grid-template-columns: 1fr; }
+    .spec-highlight ul { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .spec-header { padding: 24px; gap: 16px; }
+  }
+
+  /* CONSTRUCTION TECH CARDS */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 60px;
+  }
+  .tech-card {
+    padding: 32px;
+    border: 1px solid var(--gray-light);
+    border-radius: 10px;
+    transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+  }
+  .tech-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.07);
+    transform: translateY(-4px);
+  }
+  .tech-card-icon { font-size: 36px; margin-bottom: 18px; line-height: 1; }
+  .tech-card h4 { font-size: 17px; color: var(--green); margin-bottom: 10px; }
+  .tech-card p { font-size: 14px; color: var(--gray); line-height: 1.65; }
+
+  @media (max-width: 900px) {
+    .tech-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .tech-grid { grid-template-columns: 1fr; }
+    .specs-table thead th, .specs-table td { padding: 12px 16px; }
+  }
+
+  /* LIGHTBOX */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lightbox.open { display: flex; }
+
+  .lightbox img {
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 24px;
+    right: 32px;
+    color: var(--white);
+    font-size: 36px;
+    cursor: pointer;
+    line-height: 1;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+
+  .lightbox-close:hover { opacity: 1; }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    section { padding: 80px 40px; }
+    nav { padding: 0 24px; }
+    .about-grid, .mortgage-grid, .house-detail { grid-template-columns: 1fr; gap: 48px; }
+    .hero-content { padding: 0 40px; }
+    .turnkey-features { grid-template-columns: repeat(2, 1fr); }
+    .pkg-grid { grid-template-columns: repeat(2, 1fr); }
+    footer { padding: 40px 40px; flex-direction: column; text-align: center; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    section { padding: 64px 24px; }
+    .hero-content { padding: 0 24px; }
+    .cta { padding: 80px 24px; }
+    footer { padding: 32px 24px; }
+    .turnkey-features { grid-template-columns: 1fr; }
+    .pkg-grid { grid-template-columns: 1fr; }
+    .interior-gallery { grid-template-columns: repeat(2, 1fr); }
+    .infra-grid { grid-template-columns: 1fr; }
+    .tabs { flex-direction: column; }
+    .tab-btn { min-width: unset; }
+    .house-gallery { grid-template-columns: 1fr; }
+    .house-gallery img.wide { height: 220px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">WHITE <span>PARK</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">О посёлке</a></li>
+    <li><a href="#models">Дома</a></li>
+    <li><a href="#plan">План</a></li>
+    <li><a href="#specs">Характеристики</a></li>
+    <li><a href="#mortgage">Ипотека</a></li>
+    <li><a href="#route">Проезд</a></li>
+    <li><a href="#contact" class="nav-cta">Получить КП</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Smart Wood Development · Апрель 2026</div>
+    <h1>White <em>Park</em></h1>
+    <div class="hero-subtitle">Современный коттеджный посёлок</div>
+    <p class="hero-desc">
+      Готовые дизайнерские дома с участком в берёзовом лесу Подмосковья.
+      Под ключ, по семейной ипотеке, с гарантией 5 лет.
+    </p>
+    <div class="hero-badges">
+      <span class="hero-badge">50 минут от МКАД</span>
+      <span class="hero-badge">Берёзовый лес</span>
+      <span class="hero-badge">Каскад из 3 озёр</span>
+      <span class="hero-badge">4 модели домов</span>
+    </div>
+    <div class="hero-btns">
+      <a href="#models" class="btn btn-gold">Смотреть дома</a>
+      <a href="#contact" class="btn btn-outline">Записаться на показ</a>
+    </div>
+  </div>
+  <div class="hero-ghost">W</div>
+  <div class="hero-coords">
+    <strong>55°34′ с.ш. · 37°42′ в.д.</strong>
+    <span>Подмосковье · Юг</span>
+  </div>
+  <div class="hero-line"></div>
+  <div class="hero-scroll">
+    <span>Прокрутите вниз</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat-item reveal">
+      <span class="stat-num">68</span>
+      <span class="stat-unit">км</span>
+      <span class="stat-desc">от МКАД</span>
+    </div>
+    <div class="stat-item reveal reveal-delay-1">
+      <span class="stat-num">3</span>
+      <span class="stat-unit">озера</span>
+      <span class="stat-desc">каскад</span>
+    </div>
+    <div class="stat-item reveal reveal-delay-2">
+      <span class="stat-num">4</span>
+      <span class="stat-unit">модели</span>
+      <span class="stat-desc">домов</span>
+    </div>
+    <div class="stat-item reveal reveal-delay-3">
+      <span class="stat-num">5</span>
+      <span class="stat-unit">лет</span>
+      <span class="stat-desc">гарантия</span>
+    </div>
+    <div class="stat-item reveal reveal-delay-4">
+      <span class="stat-num">10</span>
+      <span class="stat-unit">соток</span>
+      <span class="stat-desc">участок</span>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="section-label reveal">Расположение</div>
+  <h2 class="section-title reveal reveal-delay-1">Посёлок White Park</h2>
+  <p class="section-desc reveal reveal-delay-2">
+    Современный коттеджный посёлок в экологически чистом районе на юге Подмосковья
+    (Ступинский / Чеховский район). В окружении берёзового леса и каскада из трёх озёр —
+    уникальная природная зона отдыха для постоянного проживания.
+  </p>
+  <div class="about-stats reveal reveal-delay-3">
+    <div class="about-stat">
+      <span class="about-stat-num">2026</span>
+      <span class="about-stat-label">год сдачи</span>
+    </div>
+    <div class="about-stat">
+      <span class="about-stat-num">ИЖС</span>
+      <span class="about-stat-label">земля в собственности</span>
+    </div>
+    <div class="about-stat">
+      <span class="about-stat-num">М4</span>
+      <span class="about-stat-label">Каширское шоссе</span>
+    </div>
+    <div class="about-stat">
+      <span class="about-stat-num">50′</span>
+      <span class="about-stat-label">до МКАД</span>
+    </div>
+  </div>
+  <div class="about-grid">
+    <div>
+      <table class="location-table">
+        <tr><td>Шоссе</td><td>Каширское / Симферопольское (М4 «Дон»)</td></tr>
+        <tr><td>Расстояние от МКАД</td><td>≈ 68 км (≈ 50 минут)</td></tr>
+        <tr><td>Ближайший населённый пункт</td><td>д. Гридюкино (500 м)</td></tr>
+        <tr><td>Ближайший город</td><td>Чехов (30 км)</td></tr>
+        <tr><td>Ближайшая ж/д станция</td><td>Михнево (17 км)</td></tr>
+        <tr><td>Детские сады и школы</td><td>6–8 км</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="section-label" style="margin-top:0;">Инфраструктура</div>
+      <div class="infra-grid">
+        <div class="infra-item"><div class="infra-dot"></div><span>Каскад из трёх озёр с пляжной зоной</span></div>
+        <div class="infra-item"><div class="infra-dot"></div><span>Берёзовый лес на территории</span></div>
+        <div class="infra-item"><div class="infra-dot"></div><span>Асфальтированные дороги</span></div>
+        <div class="infra-item"><div class="infra-dot"></div><span>Пропускной режим, охрана, ГБР</span></div>
+        <div class="infra-item"><div class="infra-dot"></div><span>Электричество, газ, вода</span></div>
+        <div class="infra-item"><div class="infra-dot"></div><span>Высокоскоростной интернет</span></div>
+        <div class="infra-item"><div class="infra-dot"></div><span>Спортивные и детские площадки</span></div>
+        <div class="infra-item"><div class="infra-dot"></div><span>Магнит, Пятёрочка — шаговая доступность</span></div>
+        <div class="infra-item"><div class="infra-dot"></div><span>Собственная управляющая компания</span></div>
+        <div class="infra-item"><div class="infra-dot"></div><span>ПВЗ в шаговой доступности</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TURNKEY -->
+<section class="turnkey">
+  <div class="section-label reveal">Каждый дом</div>
+  <h2 class="section-title reveal reveal-delay-1">Готовое решение под ключ</h2>
+  <p class="section-desc reveal reveal-delay-2">
+    Полная отделка, кухня с техникой, инженерия, благоустройство участка, умный дом —
+    всё включено в базовую стоимость. Приезжаете — заезжаете.
+  </p>
+  <div class="turnkey-features">
+    <div class="feature-card reveal reveal-delay-1">
+      <div class="feature-icon">🏡</div>
+      <h4>Земля в собственности</h4>
+      <p>Участок 9–10 соток ИЖС в собственности. Договор купли-продажи + подряд.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-2">
+      <div class="feature-icon">🔥</div>
+      <h4>Тепло и уют</h4>
+      <p>Тёплые полы или тепловой насос + печь-камин с дымоходом в каждом доме.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-3">
+      <div class="feature-icon">🍳</div>
+      <h4>Кухня с техникой</h4>
+      <p>Полностью оборудованная кухня входит в базовую стоимость. Ничего доплачивать.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-4">
+      <div class="feature-icon">📱</div>
+      <h4>Умный дом</h4>
+      <p>Базовая система автоматизации включена. Управление светом, климатом, безопасностью.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-5">
+      <div class="feature-icon">🌿</div>
+      <h4>Благоустройство</h4>
+      <p>Ландшафтный дизайн, парковка, озеленение участка входят в стоимость.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-6">
+      <div class="feature-icon">🛡️</div>
+      <h4>Гарантия 5 лет</h4>
+      <p>5 лет на конструктив дома. Собственная служба сервиса после заселения.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MODELS -->
+<section class="models" id="models">
+  <div class="models-header">
+    <div class="section-label reveal">Выберите дом</div>
+    <h2 class="section-title reveal reveal-delay-1">4 модели на выбор</h2>
+    <p class="section-desc reveal reveal-delay-2">
+      Все дома — одноэтажные, модульные, из натуральной древесины, произведены в заводских условиях.
+      Подходят под семейную ипотеку.
+    </p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('scout')">
+      Scout House S-99
+      <span class="tab-price">24,9 млн ₽</span>
+    </button>
+    <button class="tab-btn" onclick="showTab('jao103')">
+      ДжаоДом 103
+      <span class="tab-price">22,8 млн ₽</span>
+    </button>
+    <button class="tab-btn" onclick="showTab('jao77')">
+      ДжаоДом 77
+      <span class="tab-price">18,7 млн ₽</span>
+    </button>
+  </div>
+
+  <!-- SCOUT S-99 -->
+  <div class="tab-panel active" id="tab-scout">
+    <div class="house-detail">
+      <div>
+        <div class="house-gallery">
+          <img src="images/images/image1.jpg" alt="Scout House S-99 экстерьер" onclick="openLightbox(this.src)">
+          <img src="images/images/image2.jpg" alt="Scout House S-99 экстерьер 2" onclick="openLightbox(this.src)">
+          <img src="images/images/image4.jpg" alt="Scout House S-99 интерьер" onclick="openLightbox(this.src)">
+          <img src="images/images/image5.jpg" alt="Scout House S-99 интерьер 2" onclick="openLightbox(this.src)">
+        </div>
+        <div class="plan-section">
+          <h3>Планировка</h3>
+          <img src="images/images/image3.jpg" alt="Планировка Scout House S-99" class="plan-img" onclick="openLightbox(this.src)">
+          <div class="plan-rooms">
+            <div class="plan-room"><strong>Кухня-гостиная</strong> — 42,3 м²</div>
+            <div class="plan-room"><strong>Мастер-спальня</strong> — 13,9 м²</div>
+            <div class="plan-room"><strong>Спальня 2</strong> — 10,1 м²</div>
+            <div class="plan-room"><strong>Спальня 3</strong> — 8,8 м²</div>
+            <div class="plan-room"><strong>Мастер-санузел</strong> — 5,0 м²</div>
+            <div class="plan-room"><strong>Санузел</strong> — 7,1 м²</div>
+            <div class="plan-room"><strong>Прихожая</strong> — 5,7 м²</div>
+            <div class="plan-room"><strong>Хоз. помещение</strong> — 5,2 м²</div>
+          </div>
+        </div>
+        <div class="interior-gallery">
+          <img src="images/images/image6.jpg" alt="Интерьер" onclick="openLightbox(this.src)">
+          <img src="images/images/image7.jpg" alt="Интерьер" onclick="openLightbox(this.src)">
+          <img src="images/images/image8.jpg" alt="Интерьер" onclick="openLightbox(this.src)">
+          <img src="images/images/image9.jpg" alt="Интерьер" onclick="openLightbox(this.src)">
+          <img src="images/images/image10.jpg" alt="Интерьер" onclick="openLightbox(this.src)">
+          <img src="images/images/image11.jpg" alt="Интерьер" onclick="openLightbox(this.src)">
+        </div>
+      </div>
+      <div class="house-info">
+        <h2>Scout House S-99</h2>
+        <div class="house-price">24 900 000 ₽</div>
+        <div class="house-specs">
+          <div class="spec"><span class="spec-value">99 м²</span><span class="spec-label">Площадь</span></div>
+          <div class="spec"><span class="spec-value">201 м²</span><span class="spec-label">С верандами</span></div>
+          <div class="spec"><span class="spec-value">3</span><span class="spec-label">Спальни</span></div>
+          <div class="spec"><span class="spec-value">3</span><span class="spec-label">Санузла</span></div>
+        </div>
+        <p class="house-desc">
+          Премиальный модульный дом, произведённый на заводе СкаутХаус. 95% работ выполняется
+          в заводских условиях — на участке только стыковка модулей и финишные работы.
+          Зенитный фонарь 1200×1200 мм, 3 веранды + терраса 21 м², тёплые полы по всему дому.
+        </p>
+        <div class="include-title">В стоимость входит</div>
+        <ul class="include-list">
+          <li>Земельный участок 9–10 соток (ИЖС)</li>
+          <li>Дом Scout House S-99 — 99 м², 3 спальни, 3 санузла</li>
+          <li>Входная веранда + 2 угловые веранды + терраса 21 м²</li>
+          <li>Печь-камин МетаБел Селигер с дымоходом</li>
+          <li>Тёплые полы «Зебра» (основное отопление)</li>
+          <li>Зенитный фонарь с подсветкой и блэкаутом</li>
+          <li>Кухня с техникой, кварц-винил по всему дому</li>
+          <li>Фундамент, доставка, монтаж, инженерия</li>
+          <li>Благоустройство, парковка, ландшафт</li>
+          <li>Базовый «умный дом»</li>
+        </ul>
+        <div class="guarantee">
+          <h4>Гарантия качества</h4>
+          <p>5 лет на конструктив. Многоэтапная приёмка с аэродверью и тепловизором. Служба Скаут Сервис.</p>
+        </div>
+        <br>
+        <a href="#contact" class="btn btn-gold">Узнать подробнее</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAO 103 -->
+  <div class="tab-panel" id="tab-jao103">
+    <div class="house-detail">
+      <div>
+        <div class="house-gallery">
+          <img src="images/images/image12.jpg" alt="ДжаоДом 103 экстерьер" onclick="openLightbox(this.src)">
+          <img src="images/images/image13.jpg" alt="ДжаоДом 103 экстерьер 2" onclick="openLightbox(this.src)">
+          <img src="images/images/image14.jpg" alt="ДжаоДом 103" class="wide" onclick="openLightbox(this.src)">
+        </div>
+        <div class="plan-section">
+          <h3>Планировка</h3>
+          <img src="images/images/image15.jpg" alt="Планировка ДжаоДом 103" class="plan-img" onclick="openLightbox(this.src)">
+          <div class="plan-rooms">
+            <div class="plan-room"><strong>Кухня-гостиная</strong> — 45,5 м²</div>
+            <div class="plan-room"><strong>Спальня 1</strong> — 16,4 м²</div>
+            <div class="plan-room"><strong>Спальня 2</strong> — 13,2 м²</div>
+            <div class="plan-room"><strong>Кабинет/детская</strong> — 7,9 м²</div>
+            <div class="plan-room"><strong>Санузел 1</strong> — 9,4 м²</div>
+            <div class="plan-room"><strong>Санузел 2</strong> — 6,4 м²</div>
+            <div class="plan-room"><strong>Гардеробная</strong> — 4,2 м²</div>
+            <div class="plan-room"><strong>Терраса</strong> — 27,3 м²</div>
+          </div>
+        </div>
+        <div class="interior-gallery">
+          <img src="images/images/image16.jpg" alt="Интерьер" onclick="openLightbox(this.src)">
+          <img src="images/images/image17.jpg" alt="Интерьер" onclick="openLightbox(this.src)">
+          <img src="images/images/image18.jpg" alt="Санузел" onclick="openLightbox(this.src)">
+          <img src="images/images/image19.jpg" alt="Санузел" onclick="openLightbox(this.src)">
+          <img src="images/images/image20.jpg" alt="Санузел" onclick="openLightbox(this.src)">
+          <img src="images/images/image21.jpg" alt="Санузел" onclick="openLightbox(this.src)">
+        </div>
+      </div>
+      <div class="house-info">
+        <h2>ДжаоДом 103</h2>
+        <div class="house-price">22 800 000 ₽</div>
+        <div class="house-specs">
+          <div class="spec"><span class="spec-value">103 м²</span><span class="spec-label">Площадь</span></div>
+          <div class="spec"><span class="spec-value">130 м²</span><span class="spec-label">С верандой</span></div>
+          <div class="spec"><span class="spec-value">3</span><span class="spec-label">Спальни</span></div>
+          <div class="spec"><span class="spec-value">2</span><span class="spec-label">Санузла</span></div>
+        </div>
+        <p class="house-desc">
+          Большой семейный дом с просторной кухней-гостиной 45,5 м² и витражным остеклением.
+          Увеличенная веранда глубиной 4,5 м. Деревянные окна с трёхслойным стеклопакетом из Германии,
+          инженерная доска (дуб 3 мм), тепловой насос.
+        </p>
+        <div class="include-title">В стоимость входит</div>
+        <ul class="include-list">
+          <li>Земельный участок 9–10 соток (ИЖС)</li>
+          <li>Дом с полной отделкой, 2 санузла</li>
+          <li>Увеличенная веранда (глубина 4,5 м)</li>
+          <li>Печь-камин Finn с дымоходом</li>
+          <li>Тепловой насос (ТН-комплект)</li>
+          <li>Кухня с техникой</li>
+          <li>Фундамент, доставка, монтаж, инженерия</li>
+          <li>Благоустройство, парковка, ландшафт</li>
+          <li>Базовый «умный дом», сервис Секвойя</li>
+        </ul>
+        <div class="guarantee">
+          <h4>Гарантия</h4>
+          <p>5 лет на конструктив, 1 год на инженерию и отделку.</p>
+        </div>
+        <br>
+        <a href="#contact" class="btn btn-gold">Узнать подробнее</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAO 77 -->
+  <div class="tab-panel" id="tab-jao77">
+    <div class="house-detail">
+      <div>
+        <div class="house-gallery">
+          <img src="images/images/image22.jpg" alt="ДжаоДом 77 экстерьер" onclick="openLightbox(this.src)">
+          <img src="images/images/image23.jpg" alt="ДжаоДом 77 экстерьер 2" onclick="openLightbox(this.src)">
+          <img src="images/images/image29.jpg" alt="ДжаоДом 77" class="wide" onclick="openLightbox(this.src)">
+        </div>
+        <div class="plan-section">
+          <h3>Планировка</h3>
+          <img src="images/images/image24.jpg" alt="Планировка ДжаоДом 77" class="plan-img" onclick="openLightbox(this.src)">
+          <div class="plan-rooms">
+            <div class="plan-room"><strong>Кухня-гостиная</strong> — 35,5 м²</div>
+            <div class="plan-room"><strong>Спальня 1</strong> — 12,8 м²</div>
+            <div class="plan-room"><strong>Спальня 2</strong> — 13,2 м²</div>
+            <div class="plan-room"><strong>Санузел</strong> — 6,3 м²</div>
+            <div class="plan-room"><strong>Кладовая</strong> — 9,4 м²</div>
+            <div class="plan-room"><strong>Терраса</strong> — 27,3 м²</div>
+          </div>
+        </div>
+        <div class="interior-gallery">
+          <img src="images/images/image25.jpg" alt="Интерьер" onclick="openLightbox(this.src)">
+          <img src="images/images/image26.jpg" alt="Интерьер" onclick="openLightbox(this.src)">
+          <img src="images/images/image27.jpg" alt="Санузел" onclick="openLightbox(this.src)">
+          <img src="images/images/image28.jpg" alt="Санузел" onclick="openLightbox(this.src)">
+        </div>
+      </div>
+      <div class="house-info">
+        <h2>ДжаоДом 77</h2>
+        <div class="house-price">18 700 000 ₽</div>
+        <div class="house-specs">
+          <div class="spec"><span class="spec-value">77 м²</span><span class="spec-label">Площадь</span></div>
+          <div class="spec"><span class="spec-value">104 м²</span><span class="spec-label">С верандой</span></div>
+          <div class="spec"><span class="spec-value">2</span><span class="spec-label">Спальни</span></div>
+          <div class="spec"><span class="spec-value">1</span><span class="spec-label">Санузел</span></div>
+        </div>
+        <p class="house-desc">
+          Оптимальный вариант для семьи. Панорамное остекление в гостиной (два стеклопакета),
+          вентиляция Vakio, душевая кабина с тропическим душем, просторная терраса 27,3 м².
+          Отличное соотношение площади и цены.
+        </p>
+        <div class="include-title">В стоимость входит</div>
+        <ul class="include-list">
+          <li>Земельный участок 9–10 соток (ИЖС)</li>
+          <li>Дом с полной отделкой, веранда</li>
+          <li>Печь-камин Finn с дымоходом</li>
+          <li>Тепловой насос (ТН-комплект)</li>
+          <li>Кухня с техникой</li>
+          <li>Фундамент, доставка, монтаж, инженерия</li>
+          <li>Благоустройство, парковка, ландшафт</li>
+          <li>Базовый «умный дом», сервис Секвойя</li>
+        </ul>
+        <div class="guarantee">
+          <h4>Гарантия</h4>
+          <p>5 лет на конструктив, 1 год на инженерию и отделку.</p>
+        </div>
+        <br>
+        <a href="#contact" class="btn btn-gold">Узнать подробнее</a>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- SITE PLAN -->
+<section class="site-plan" id="plan">
+  <div class="section-label reveal">Территория</div>
+  <h2 class="section-title reveal reveal-delay-1">План посёлка</h2>
+  <p class="section-desc reveal reveal-delay-2">
+    Посёлок расположен в берёзовом лесу. На территории — каскад из трёх озёр, асфальтированные дороги,
+    детские и спортивные площадки, пропускной режим.
+  </p>
+  <div class="plan-wrap reveal reveal-delay-3">
+    <img src="images/site-plan.png" alt="Генеральный план посёлка White Park" class="plan-map" onclick="openLightbox(this.src)">
+    <div class="plan-legend">
+      <div class="plan-legend-item">
+        <span class="legend-dot" style="background:#4a7c4a;"></span>Берёзовый лес
+      </div>
+      <div class="plan-legend-item">
+        <span class="legend-dot" style="background:#5b9bd5;"></span>Каскад озёр
+      </div>
+      <div class="plan-legend-item">
+        <span class="legend-dot" style="background:#c5a55a;"></span>Жилые участки
+      </div>
+      <div class="plan-legend-item">
+        <span class="legend-dot" style="background:#e8e4dc;"></span>Дороги и инфраструктура
+      </div>
+    </div>
+  </div>
+  <div class="plan-facts">
+    <div class="plan-fact reveal reveal-delay-1">
+      <span class="plan-fact-num">15</span>
+      <span class="plan-fact-label">домовладений</span>
+    </div>
+    <div class="plan-fact reveal reveal-delay-2">
+      <span class="plan-fact-num">9–10</span>
+      <span class="plan-fact-label">соток каждый участок</span>
+    </div>
+    <div class="plan-fact reveal reveal-delay-3">
+      <span class="plan-fact-num">3</span>
+      <span class="plan-fact-label">озера на территории</span>
+    </div>
+    <div class="plan-fact reveal reveal-delay-4">
+      <span class="plan-fact-num">КПП</span>
+      <span class="plan-fact-label">пропускной режим 24/7</span>
+    </div>
+  </div>
+</section>
+
+<!-- SPECS -->
+<section class="specs" id="specs">
+  <div class="section-label reveal">Технические характеристики</div>
+  <h2 class="section-title reveal reveal-delay-1">Подробно о каждом доме</h2>
+  <p class="section-desc reveal reveal-delay-2">
+    Полные спецификации каждой модели — площади комнат, инженерные системы, материалы и всё, что входит в стоимость.
+  </p>
+
+  <div class="tabs reveal reveal-delay-3" style="margin-top:48px;">
+    <button class="tab-btn active" onclick="showSpecTab('s99', this)">
+      Scout House S-99
+      <span class="tab-price">24,9 млн ₽</span>
+    </button>
+    <button class="tab-btn" onclick="showSpecTab('j103', this)">
+      ДжаоДом 103
+      <span class="tab-price">22,8 млн ₽</span>
+    </button>
+    <button class="tab-btn" onclick="showSpecTab('j77', this)">
+      ДжаоДом 77
+      <span class="tab-price">18,7 млн ₽</span>
+    </button>
+  </div>
+
+  <!-- SCOUT S-99 -->
+  <div class="spec-panel active" id="spec-s99">
+    <div class="spec-header">
+      <div class="spec-header-price">24 900 000 ₽</div>
+      <div class="spec-header-tags">
+        <span>99 м² жилая</span>
+        <span>201 м² с верандами</span>
+        <span>3 спальни</span>
+        <span>3 санузла</span>
+        <span>9–10 соток ИЖС</span>
+      </div>
+    </div>
+    <div class="spec-groups">
+      <div class="spec-group">
+        <div class="spec-group-title">Площади помещений</div>
+        <div class="spec-row"><span>Кухня-гостиная</span><span>42,3 м²</span></div>
+        <div class="spec-row"><span>Мастер-спальня</span><span>13,9 м²</span></div>
+        <div class="spec-row"><span>Спальня 2</span><span>10,1 м²</span></div>
+        <div class="spec-row"><span>Спальня 3</span><span>8,8 м²</span></div>
+        <div class="spec-row"><span>Мастер-санузел</span><span>5,0 м²</span></div>
+        <div class="spec-row"><span>Санузел</span><span>7,1 м²</span></div>
+        <div class="spec-row"><span>Прихожая</span><span>5,7 м²</span></div>
+        <div class="spec-row"><span>Хоз. помещение</span><span>5,2 м²</span></div>
+        <div class="spec-row"><span>Входная веранда + 2 угловые</span><span>—</span></div>
+        <div class="spec-row"><span>Терраса</span><span>21 м²</span></div>
+      </div>
+      <div class="spec-group">
+        <div class="spec-group-title">Конструктив и материалы</div>
+        <div class="spec-row"><span>Технология</span><span>Модульная, завод СкаутХаус</span></div>
+        <div class="spec-row"><span>Заводская готовность</span><span>95%</span></div>
+        <div class="spec-row"><span>Фундамент</span><span>Включён</span></div>
+        <div class="spec-row"><span>Полы</span><span>Кварц-винил по всему дому</span></div>
+        <div class="spec-row"><span>Зенитный фонарь</span><span>1200×1200 мм, подсветка + блэкаут</span></div>
+        <div class="spec-row"><span>Окна</span><span>Деревянные (Германия), трёхслойный стеклопакет</span></div>
+        <div class="spec-group-title" style="margin-top:0;">Инженерные системы</div>
+        <div class="spec-row"><span>Отопление</span><span>Тёплые полы «Зебра» по всему дому</span></div>
+        <div class="spec-row"><span>Камин / печь</span><span>МетаБел Селигер + дымоход</span></div>
+        <div class="spec-row"><span>Вентиляция</span><span>—</span></div>
+        <div class="spec-row"><span>Тёплый пол в санузле</span><span>✓</span></div>
+      </div>
+      <div class="spec-group">
+        <div class="spec-group-title">Комплектация</div>
+        <div class="spec-row"><span>Кухня с техникой</span><span>✓ Включена</span></div>
+        <div class="spec-row"><span>Умный дом (базовый)</span><span>✓ Включён</span></div>
+        <div class="spec-row"><span>Ландшафт и озеленение</span><span>✓ Включено</span></div>
+        <div class="spec-row"><span>Парковка</span><span>✓ Включена</span></div>
+        <div class="spec-row"><span>Приёмка аэродверью</span><span>✓ Герметичность</span></div>
+        <div class="spec-row"><span>Приёмка тепловизором</span><span>✓ Тепловые потери</span></div>
+        <div class="spec-row"><span>Сервисная служба</span><span>Скаут Сервис</span></div>
+        <div class="spec-row"><span>Доставка и монтаж</span><span>✓ Включены</span></div>
+      </div>
+      <div class="spec-group">
+        <div class="spec-group-title">Гарантия и документы</div>
+        <div class="spec-row"><span>Гарантия на конструктив</span><span>5 лет</span></div>
+        <div class="spec-row"><span>Юридическая схема</span><span>ИЖС + договор подряда</span></div>
+        <div class="spec-row"><span>Семейная ипотека</span><span>✓ Подходит</span></div>
+        <div class="spec-row"><span>Сертификат качества</span><span>✓ Выдаётся</span></div>
+      </div>
+    </div>
+    <div class="spec-highlight">
+      <div class="spec-highlight-title">Особенности Scout House S-99</div>
+      <ul>
+        <li>Производство 95% работ на заводе — монтаж на участке от 2 недель</li>
+        <li>Зенитный фонарь 1200×1200 мм с управляемой подсветкой и блэкаутом</li>
+        <li>3 веранды + терраса 21 м² — максимальное пространство для жизни на улице</li>
+        <li>Многоэтапная приёмка: аэродверь (герметичность) + тепловизор (теплопотери)</li>
+        <li>Собственная служба Скаут Сервис на всё время эксплуатации</li>
+        <li>Флагманская модель посёлка с наивысшей степенью заводской готовности</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- JAO 103 -->
+  <div class="spec-panel" id="spec-j103">
+    <div class="spec-header">
+      <div class="spec-header-price">22 800 000 ₽</div>
+      <div class="spec-header-tags">
+        <span>103 м² жилая</span>
+        <span>130 м² с верандой</span>
+        <span>3 спальни</span>
+        <span>2 санузла</span>
+        <span>9–10 соток ИЖС</span>
+      </div>
+    </div>
+    <div class="spec-groups">
+      <div class="spec-group">
+        <div class="spec-group-title">Площади помещений</div>
+        <div class="spec-row"><span>Кухня-гостиная</span><span>45,5 м²</span></div>
+        <div class="spec-row"><span>Спальня 1</span><span>16,4 м²</span></div>
+        <div class="spec-row"><span>Спальня 2</span><span>13,2 м²</span></div>
+        <div class="spec-row"><span>Кабинет / детская</span><span>7,9 м²</span></div>
+        <div class="spec-row"><span>Санузел 1</span><span>9,4 м²</span></div>
+        <div class="spec-row"><span>Санузел 2</span><span>6,4 м²</span></div>
+        <div class="spec-row"><span>Гардеробная</span><span>4,2 м²</span></div>
+        <div class="spec-row"><span>Веранда (глубина 4,5 м)</span><span>27,3 м²</span></div>
+      </div>
+      <div class="spec-group">
+        <div class="spec-group-title">Конструктив и материалы</div>
+        <div class="spec-row"><span>Технология</span><span>Модульная, ДжаоДом</span></div>
+        <div class="spec-row"><span>Фундамент</span><span>Включён</span></div>
+        <div class="spec-row"><span>Полы</span><span>Инженерная доска (дуб, 3 мм)</span></div>
+        <div class="spec-row"><span>Остекление</span><span>Витражное, деревянные окна (Германия)</span></div>
+        <div class="spec-row"><span>Стеклопакет</span><span>Трёхслойный</span></div>
+        <div class="spec-group-title" style="margin-top:0;">Инженерные системы</div>
+        <div class="spec-row"><span>Отопление</span><span>Тепловой насос (ТН-комплект)</span></div>
+        <div class="spec-row"><span>Камин / печь</span><span>Finn + дымоход</span></div>
+        <div class="spec-row"><span>Вентиляция</span><span>Vakio (рекуперация)</span></div>
+        <div class="spec-row"><span>Тёплый пол в санузле</span><span>✓</span></div>
+      </div>
+      <div class="spec-group">
+        <div class="spec-group-title">Комплектация</div>
+        <div class="spec-row"><span>Кухня с техникой</span><span>✓ Включена</span></div>
+        <div class="spec-row"><span>Умный дом (базовый)</span><span>✓ Включён</span></div>
+        <div class="spec-row"><span>Ландшафт и озеленение</span><span>✓ Включено</span></div>
+        <div class="spec-row"><span>Парковка</span><span>✓ Включена</span></div>
+        <div class="spec-row"><span>Доставка и монтаж</span><span>✓ Включены</span></div>
+        <div class="spec-row"><span>Сервисная служба</span><span>Секвойя</span></div>
+      </div>
+      <div class="spec-group">
+        <div class="spec-group-title">Гарантия и документы</div>
+        <div class="spec-row"><span>Гарантия на конструктив</span><span>5 лет</span></div>
+        <div class="spec-row"><span>Гарантия на инженерию и отделку</span><span>1 год</span></div>
+        <div class="spec-row"><span>Юридическая схема</span><span>ИЖС + договор подряда</span></div>
+        <div class="spec-row"><span>Семейная ипотека</span><span>✓ Подходит</span></div>
+      </div>
+    </div>
+    <div class="spec-highlight">
+      <div class="spec-highlight-title">Особенности ДжаоДом 103</div>
+      <ul>
+        <li>Самая просторная кухня-гостиная — 45,5 м² с витражным остеклением</li>
+        <li>Увеличенная веранда глубиной 4,5 м — полноценная летняя комната</li>
+        <li>Деревянные окна из Германии с тройным стеклопакетом</li>
+        <li>Инженерная доска (дуб 3 мм) — тёплый и долговечный пол</li>
+        <li>Тепловой насос — эффективное и тихое отопление</li>
+        <li>Вентиляция Vakio с рекуперацией тепла — свежий воздух без сквозняков</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- JAO 77 -->
+  <div class="spec-panel" id="spec-j77">
+    <div class="spec-header">
+      <div class="spec-header-price">18 700 000 ₽</div>
+      <div class="spec-header-tags">
+        <span>77 м² жилая</span>
+        <span>104 м² с верандой</span>
+        <span>2 спальни</span>
+        <span>1 санузел</span>
+        <span>9–10 соток ИЖС</span>
+      </div>
+    </div>
+    <div class="spec-groups">
+      <div class="spec-group">
+        <div class="spec-group-title">Площади помещений</div>
+        <div class="spec-row"><span>Кухня-гостиная</span><span>35,5 м²</span></div>
+        <div class="spec-row"><span>Спальня 1</span><span>12,8 м²</span></div>
+        <div class="spec-row"><span>Спальня 2</span><span>13,2 м²</span></div>
+        <div class="spec-row"><span>Санузел</span><span>6,3 м²</span></div>
+        <div class="spec-row"><span>Кладовая</span><span>9,4 м²</span></div>
+        <div class="spec-row"><span>Терраса</span><span>27,3 м²</span></div>
+      </div>
+      <div class="spec-group">
+        <div class="spec-group-title">Конструктив и материалы</div>
+        <div class="spec-row"><span>Технология</span><span>Модульная, ДжаоДом</span></div>
+        <div class="spec-row"><span>Фундамент</span><span>Включён</span></div>
+        <div class="spec-row"><span>Остекление гостиной</span><span>Панорамное, 2 стеклопакета</span></div>
+        <div class="spec-group-title" style="margin-top:0;">Инженерные системы</div>
+        <div class="spec-row"><span>Отопление</span><span>Тепловой насос (ТН-комплект)</span></div>
+        <div class="spec-row"><span>Камин / печь</span><span>Finn + дымоход</span></div>
+        <div class="spec-row"><span>Вентиляция</span><span>Vakio (рекуперация)</span></div>
+        <div class="spec-row"><span>Душевая</span><span>Тропический душ</span></div>
+        <div class="spec-row"><span>Тёплый пол в санузле</span><span>✓</span></div>
+      </div>
+      <div class="spec-group">
+        <div class="spec-group-title">Комплектация</div>
+        <div class="spec-row"><span>Кухня с техникой</span><span>✓ Включена</span></div>
+        <div class="spec-row"><span>Умный дом (базовый)</span><span>✓ Включён</span></div>
+        <div class="spec-row"><span>Ландшафт и озеленение</span><span>✓ Включено</span></div>
+        <div class="spec-row"><span>Парковка</span><span>✓ Включена</span></div>
+        <div class="spec-row"><span>Доставка и монтаж</span><span>✓ Включены</span></div>
+        <div class="spec-row"><span>Сервисная служба</span><span>Секвойя</span></div>
+      </div>
+      <div class="spec-group">
+        <div class="spec-group-title">Гарантия и документы</div>
+        <div class="spec-row"><span>Гарантия на конструктив</span><span>5 лет</span></div>
+        <div class="spec-row"><span>Гарантия на инженерию и отделку</span><span>1 год</span></div>
+        <div class="spec-row"><span>Юридическая схема</span><span>ИЖС + договор подряда</span></div>
+        <div class="spec-row"><span>Семейная ипотека</span><span>✓ Подходит</span></div>
+      </div>
+    </div>
+    <div class="spec-highlight">
+      <div class="spec-highlight-title">Особенности ДжаоДом 77</div>
+      <ul>
+        <li>Панорамное остекление гостиной — два стеклопакета, максимум света</li>
+        <li>Просторная терраса 27,3 м² — почти треть жилой площади под открытым небом</li>
+        <li>Тропический душ в санузле — премиальная сантехника в базовой комплектации</li>
+        <li>Вентиляция Vakio с рекуперацией — комфортный микроклимат круглый год</li>
+        <li>Оптимальное соотношение цены и площади в линейке ДжаоДом</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tech-grid" style="margin-top:64px;">
+    <div class="tech-card reveal reveal-delay-1">
+      <div class="tech-card-icon">🏭</div>
+      <h4>Заводское производство</h4>
+      <p>До 95% работ выполняется на заводе в контролируемых условиях. На участке — только стыковка модулей и финишные работы. Скорость монтажа от 2 недель.</p>
+    </div>
+    <div class="tech-card reveal reveal-delay-2">
+      <div class="tech-card-icon">🔬</div>
+      <h4>Многоэтапная приёмка</h4>
+      <p>Scout House S-99 проходит приёмку с аэродверью (проверка герметичности) и тепловизором (тепловые потери). Вы получаете сертификат качества на руки.</p>
+    </div>
+    <div class="tech-card reveal reveal-delay-3">
+      <div class="tech-card-icon">🌿</div>
+      <h4>Энергоэффективность</h4>
+      <p>Тройное остекление, утеплённые конструкции, тепловые насосы и рекуперационная вентиляция обеспечивают низкие расходы на отопление круглый год.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MORTGAGE -->
+<section class="mortgage" id="mortgage">
+  <div class="section-label reveal">Доступность</div>
+  <h2 class="section-title reveal reveal-delay-1">Семейная ипотека</h2>
+  <p class="section-desc reveal reveal-delay-2">
+    Все 4 модели домов соответствуют требованиям программы семейной ипотеки.
+    Юридическая схема: ИЖС, договор купли-продажи + подряд.
+  </p>
+  <div class="mortgage-grid">
+    <div class="mortgage-card">
+      <h3>Условия программы</h3>
+      <div class="mortgage-row">
+        <span class="label">Программа</span>
+        <span class="value">Семейная ипотека</span>
+      </div>
+      <div class="mortgage-row">
+        <span class="label">Максимальная сумма кредита</span>
+        <span class="value">12 000 000 ₽</span>
+      </div>
+      <div class="mortgage-row">
+        <span class="label">Первоначальный взнос</span>
+        <span class="value">от 20%</span>
+      </div>
+      <div class="mortgage-row">
+        <span class="label">Юридическая схема</span>
+        <span class="value">ИЖС + договор подряда</span>
+      </div>
+      <div class="mortgage-row">
+        <span class="label">Все модели домов</span>
+        <span class="value">✓ Подходят</span>
+      </div>
+    </div>
+    <div class="mortgage-note">
+      <h3>Как это работает</h3>
+      <p>
+        Семейная ипотека распространяется на строительство и покупку домов на земельных участках ИЖС.
+        Все дома White Park специально подобраны и оформлены для соответствия требованиям программы.
+      </p>
+      <p>
+        Наши менеджеры помогут с выбором банка, подготовкой документов и одобрением заявки.
+        Сопровождение на всех этапах сделки — включено в услугу.
+      </p>
+      <div class="guarantee" style="margin-top:0;">
+        <h4>Пример расчёта — ДжаоДом 65</h4>
+        <p>Стоимость: 16,7 млн ₽ · Первый взнос 20% = 3,34 млн ₽ · Кредит = 12 млн ₽ (макс. по программе)</p>
+      </div>
+      <br>
+      <a href="#contact" class="btn btn-gold">Рассчитать ипотеку</a>
+    </div>
+  </div>
+</section>
+
+<!-- INTERIOR PACKAGE -->
+<section class="interior-pkg">
+  <div class="section-label reveal">Дополнительно</div>
+  <h2 class="section-title reveal reveal-delay-1">Пакет «Интерьер»</h2>
+  <p class="section-desc reveal reveal-delay-2">
+    По желанию — меблировка и дополнительное инженерное оборудование.
+    Заедете в полностью готовый дом.
+  </p>
+  <div class="pkg-grid">
+    <div class="pkg-card reveal reveal-delay-1">
+      <div class="icon">🛋️</div>
+      <h4>Мебель</h4>
+      <p>Мебель для спален и гостиной. Подберём под стиль и планировку вашего дома.</p>
+    </div>
+    <div class="pkg-card reveal reveal-delay-2">
+      <div class="icon">🪟</div>
+      <h4>Текстиль</h4>
+      <p>Шторы, плиссе, москитные сетки. Всё подобрано в единой концепции интерьера.</p>
+    </div>
+    <div class="pkg-card reveal reveal-delay-3">
+      <div class="icon">🌸</div>
+      <h4>Декор и веранда</h4>
+      <p>Декоративные элементы, мебель на веранду для полноценного летнего отдыха.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ROUTE MAP -->
+<section class="route-section" id="route">
+  <div class="section-label reveal">Как добраться</div>
+  <h2 class="section-title reveal reveal-delay-1">Схема проезда</h2>
+  <p class="section-desc reveal reveal-delay-2">
+    Два удобных маршрута из Москвы — по Каширскому (М4) или Симферопольскому (М2) шоссе.
+  </p>
+
+  <div class="route-layout reveal reveal-delay-3">
+
+    <!-- Left panel -->
+    <div class="route-panel">
+
+      <!-- Route switcher -->
+      <div class="route-switcher">
+        <button class="route-switch-btn active" data-route="m4" onclick="switchRoute('m4', this)">
+          <span class="rsb-highway">М4</span>
+          <span class="rsb-name">Каширское шоссе</span>
+          <span class="rsb-stats">68 км от МКАД · ≈50 мин</span>
+          <span class="rsb-color rsb-color-m4"></span>
+        </button>
+        <button class="route-switch-btn" data-route="m2" onclick="switchRoute('m2', this)">
+          <span class="rsb-highway">М2</span>
+          <span class="rsb-name">Симферопольское шоссе</span>
+          <span class="rsb-stats">82 км от МКАД · ≈65 мин</span>
+          <span class="rsb-color rsb-color-m2"></span>
+        </button>
+      </div>
+
+      <!-- M4 steps -->
+      <div class="route-steps" id="steps-m4">
+        <div class="route-step active" data-coord="55.5780,37.6430">
+          <div class="step-dot step-dot-start step-dot-m4"></div>
+          <div class="step-body">
+            <div class="step-title">МКАД, съезд 21</div>
+            <div class="step-desc">Выезд на М4 «Дон», направление на Каширу</div>
+            <div class="step-tag step-tag-m4">Старт · 0 км</div>
+          </div>
+        </div>
+        <div class="step-line step-line-m4"></div>
+        <div class="route-step" data-coord="55.3900,37.7500">
+          <div class="step-dot"></div>
+          <div class="step-body">
+            <div class="step-title">Домодедово (объезд)</div>
+            <div class="step-desc">Продолжайте по М4, не съезжая</div>
+            <div class="step-tag step-tag-m4">≈ 25 км</div>
+          </div>
+        </div>
+        <div class="step-line step-line-m4"></div>
+        <div class="route-step" data-coord="55.1700,37.8700">
+          <div class="step-dot"></div>
+          <div class="step-body">
+            <div class="step-title">Ст. Михнево</div>
+            <div class="step-desc">Ж/д станция Михнево слева, ориентир</div>
+            <div class="step-tag step-tag-m4">≈ 50 км</div>
+          </div>
+        </div>
+        <div class="step-line step-line-m4"></div>
+        <div class="route-step" data-coord="54.9500,37.9100">
+          <div class="step-dot"></div>
+          <div class="step-body">
+            <div class="step-title">Съезд на Гридюкино</div>
+            <div class="step-desc">Поворот по указателю, 500 м до КПП</div>
+            <div class="step-tag step-tag-m4">≈ 68 км</div>
+          </div>
+        </div>
+        <div class="step-line step-line-m4"></div>
+        <div class="route-step" data-coord="54.9380,37.9160">
+          <div class="step-dot step-dot-end"></div>
+          <div class="step-body">
+            <div class="step-title">White Park — КПП</div>
+            <div class="step-desc">Охрана встретит и проводит на участок</div>
+            <div class="step-tag step-tag-end">Финиш</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M2 steps -->
+      <div class="route-steps hidden" id="steps-m2">
+        <div class="route-step active" data-coord="55.5640,37.5350">
+          <div class="step-dot step-dot-start step-dot-m2"></div>
+          <div class="step-body">
+            <div class="step-title">МКАД, съезд 18</div>
+            <div class="step-desc">Выезд на М2 «Крым», направление на Подольск</div>
+            <div class="step-tag step-tag-m2">Старт · 0 км</div>
+          </div>
+        </div>
+        <div class="step-line step-line-m2"></div>
+        <div class="route-step" data-coord="55.3600,37.4400">
+          <div class="step-dot"></div>
+          <div class="step-body">
+            <div class="step-title">Подольск (объезд)</div>
+            <div class="step-desc">Продолжайте по М2, объезд города</div>
+            <div class="step-tag step-tag-m2">≈ 25 км</div>
+          </div>
+        </div>
+        <div class="step-line step-line-m2"></div>
+        <div class="route-step" data-coord="55.1470,37.4680">
+          <div class="step-dot"></div>
+          <div class="step-body">
+            <div class="step-title">Чехов</div>
+            <div class="step-desc">Не съезжая в город, продолжайте по М2</div>
+            <div class="step-tag step-tag-m2">≈ 47 км</div>
+          </div>
+        </div>
+        <div class="step-line step-line-m2"></div>
+        <div class="route-step" data-coord="55.0500,37.6800">
+          <div class="step-dot"></div>
+          <div class="step-body">
+            <div class="step-title">Поворот на Ступино</div>
+            <div class="step-desc">Съезд с М2 на восток, через Стремилово</div>
+            <div class="step-tag step-tag-m2">≈ 62 км</div>
+          </div>
+        </div>
+        <div class="step-line step-line-m2"></div>
+        <div class="route-step" data-coord="54.9380,37.9160">
+          <div class="step-dot step-dot-end"></div>
+          <div class="step-body">
+            <div class="step-title">White Park — КПП</div>
+            <div class="step-desc">Охрана встретит и проводит на участок</div>
+            <div class="step-tag step-tag-end">Финиш</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nav links -->
+      <div class="route-nav-btns">
+        <a id="yandex-link-m4" href="https://yandex.ru/maps/?rtext=55.751244,37.618423~54.938,37.916&rtt=auto" target="_blank" class="btn btn-gold route-nav-btn">
+          Открыть в Яндекс Картах
+        </a>
+        <a id="yandex-link-m2" href="https://yandex.ru/maps/?rtext=55.751244,37.618423~54.938,37.916&rtt=auto" target="_blank" class="btn btn-outline route-nav-btn hidden">
+          Открыть в Яндекс Картах
+        </a>
+      </div>
+    </div>
+
+    <!-- Map -->
+    <div class="route-map-wrap">
+      <div id="route-map"></div>
+      <div class="map-legend-overlay">
+        <div class="map-leg-item"><span class="map-leg-line map-leg-m4"></span>М4 Каширское</div>
+        <div class="map-leg-item"><span class="map-leg-line map-leg-m2"></span>М2 Симферопольское</div>
+      </div>
+      <div class="map-badge-village">📍 White Park</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contact">
+  <div class="section-label">Контакт</div>
+  <h2>Запишитесь на показ</h2>
+  <p>Оставьте контакты — мы свяжемся в течение часа, расскажем подробности и договоримся о визите на объект.</p>
+  <form class="cta-form" onsubmit="handleForm(event)">
+    <input type="text" placeholder="Ваше имя" required>
+    <input type="tel" placeholder="Телефон" required>
+    <button type="submit" class="btn btn-gold">Отправить</button>
+  </form>
+  <p class="cta-note">Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">WHITE <span>PARK</span></div>
+  <ul class="footer-links">
+    <li><a href="#about">О посёлке</a></li>
+    <li><a href="#models">Дома</a></li>
+    <li><a href="#mortgage">Ипотека</a></li>
+    <li><a href="https://kp-whitepark.ru/" target="_blank">kp-whitepark.ru</a></li>
+  </ul>
+  <div class="footer-copy">© 2026 ООО «SmartWood Девелопмент»</div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close" onclick="closeLightbox()">×</span>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+
+  function openLightbox(src) {
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  function showSpecTab(id, btn) {
+    document.querySelectorAll('.spec-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('spec-' + id).classList.add('active');
+    btn.closest('.tabs').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // Scroll reveal
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // Nav shrink on scroll
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  }, { passive: true });
+
+  function handleForm(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    btn.textContent = 'Отправлено ✓';
+    btn.style.background = '#3D6B3D';
+    btn.disabled = true;
+  }
+
+  // Smooth tab switching via nav
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function() {
+  const VILLAGE  = [55.093641, 37.797826];
+  const MKAD_M4  = [55.5758,   37.6452];   // М4 съезд 21
+  const MKAD_M2  = [55.5745,   37.5265];   // М2 съезд, скорректировано по фото
+  const VIA_M4   = [55.2900,   37.8050];   // точка на М4
+  const VIA_M2   = [55.3630,   37.5200];   // М2, Климовск (фиксирует трассу)
+
+
+  const C_M4 = '#c5a55a';
+  const C_M2 = '#5db8c8';
+
+  const map = L.map('route-map', { scrollWheelZoom: false, zoomControl: true })
+    .setView([55.33, 37.70], 9);
+
+  // Google Maps тайлы с русским языком
+  L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=ru&x={x}&y={y}&z={z}', {
+    subdomains: ['0','1','2','3'],
+    maxZoom: 18,
+    attribution: '© Google Maps'
+  }).addTo(map);
+
+  // Включать скролл только внутри карты
+  map.getContainer().addEventListener('click', () => map.scrollWheelZoom.enable());
+  map.getContainer().addEventListener('mouseleave', () => map.scrollWheelZoom.disable());
+
+  let rM4 = null, rM2 = null;
+
+  function drawPolyline(lls, color, dim) {
+    const op = dim ? 0.22 : 0.92, w = dim ? 3 : 6;
+    const glow = L.polyline(lls, { color, weight: w+9, opacity: dim ? 0.04 : 0.18, smoothFactor: 1 }).addTo(map);
+    const line = L.polyline(lls, { color, weight: w,   opacity: op,                smoothFactor: 1 }).addTo(map);
+    return { glow, line, lls };
+  }
+
+  // Декодер encoded polyline (precision 6) для Valhalla
+  function decodePoly6(str) {
+    let i = 0, lat = 0, lng = 0; const res = [];
+    while (i < str.length) {
+      let s = 0, r = 0, b;
+      do { b = str.charCodeAt(i++) - 63; r |= (b & 0x1f) << s; s += 5; } while (b >= 0x20);
+      lat += (r & 1) ? ~(r >> 1) : r >> 1;
+      s = 0; r = 0;
+      do { b = str.charCodeAt(i++) - 63; r |= (b & 0x1f) << s; s += 5; } while (b >= 0x20);
+      lng += (r & 1) ? ~(r >> 1) : r >> 1;
+      res.push([lat / 1e6, lng / 1e6]);
+    }
+    return res;
+  }
+
+  // М4 — OSRM
+  async function routeM4() {
+    const pts = [MKAD_M4, VILLAGE];
+    const wStr = pts.map(p => p[1]+','+p[0]).join(';');
+    const d = await fetch('https://router.project-osrm.org/route/v1/driving/'+wStr+'?overview=full&geometries=geojson').then(r=>r.json());
+    return drawPolyline(d.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]), C_M4, false);
+  }
+
+  // М2 — Valhalla с use_highways:1.0 (принудительно держит на федеральных трассах)
+  async function routeM2() {
+    const body = JSON.stringify({
+      locations: [
+        { lat: MKAD_M2[0], lon: MKAD_M2[1] },
+        { lat: VILLAGE[0], lon: VILLAGE[1] }
+      ],
+      costing: 'auto',
+      costing_options: { auto: { use_highways: 1.0, use_tolls: 1.0 } },
+      shape_format: 'polyline6'
+    });
+    const d = await fetch('https://valhalla1.openstreetmap.de/route', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body
+    }).then(r => r.json());
+    const lls = d.trip.legs.flatMap(leg => decodePoly6(leg.shape));
+    return drawPolyline(lls, C_M2, true);
+  }
+
+  routeM4().then(r => { rM4 = r; }).catch(e => console.error('M4:', e));
+  routeM2().then(r => { rM2 = r; }).catch(e => console.error('M2:', e));
+
+  // Кастомный маркер через DivIcon
+  function addPin(latlng, html, size, tooltip) {
+    const icon = L.divIcon({ html, className: '', iconSize: [size, size], iconAnchor: [size/2, size/2] });
+    const m = L.marker(latlng, { icon }).addTo(map);
+    if (tooltip) m.bindPopup(tooltip);
+    return m;
+  }
+
+  // Маркеры МКАД
+  addPin(MKAD_M4, '<div class="mp mp-mkad mp-mkad-m4">М4</div>', 42,
+    '<b>МКАД, съезд 21</b><br>Каширское шоссе');
+  addPin(MKAD_M2, '<div class="mp mp-mkad mp-mkad-m2">М2</div>', 42,
+    '<b>МКАД, съезд 18</b><br>Симферопольское шоссе');
+
+  // Промежуточные точки
+  addPin(VIA_M4, '<div class="mp mp-wp mp-wp-m4"></div>', 13,
+    '<b>М4</b><br>≈40 км от МКАД');
+  addPin(VIA_M2, '<div class="mp mp-wp mp-wp-m2"></div>', 13,
+    '<b>М2, Климовск</b><br>≈40 км от МКАД');
+
+  // Бейджи
+  addPin([55.390, 37.760], '<div class="mp-badge mp-badge-m4">М4 · 68 км · ≈50 мин</div>', 0, null);
+  addPin([55.250, 37.450], '<div class="mp-badge mp-badge-m2">М2 · 82 км · ≈65 мин</div>', 0, null);
+
+  // Маркер посёлка
+  addPin(VILLAGE, '<div class="mp mp-village">WP<div class="mp-pulse"></div></div>', 52,
+    '<b>White Park</b><br>д. Гридюкино, КПП');
+
+  // Переключение маршрутов
+  window.switchRoute = function(route, btn) {
+    document.querySelectorAll('.route-switch-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const isM4 = route === 'm4';
+
+    if (rM4) {
+      rM4.line.setStyle({ opacity: isM4 ? 0.92 : 0.18, weight: isM4 ? 6 : 3 });
+      rM4.glow.setStyle({ opacity: isM4 ? 0.18 : 0.04, weight: isM4 ? 15 : 8 });
+    }
+    if (rM2) {
+      rM2.line.setStyle({ opacity: isM4 ? 0.18 : 0.92, weight: isM4 ? 3 : 6 });
+      rM2.glow.setStyle({ opacity: isM4 ? 0.04 : 0.18, weight: isM4 ? 8 : 15 });
+    }
+
+    document.getElementById('steps-m4').classList.toggle('hidden', !isM4);
+    document.getElementById('steps-m2').classList.toggle('hidden',  isM4);
+    document.getElementById('yandex-link-m4').classList.toggle('hidden', !isM4);
+    document.getElementById('yandex-link-m2').classList.toggle('hidden',  isM4);
+
+    const active = isM4 ? rM4 : rM2;
+    if (active) {
+      map.fitBounds(active.line.getBounds(), { padding: [40, 40], animate: true, duration: 1.4 });
+    }
+  };
+
+  // Клик по шагу → перелёт
+  document.querySelectorAll('.route-step').forEach(el => {
+    el.addEventListener('click', () => {
+      const raw = el.dataset.coord;
+      if (!raw) return;
+      const [lat, lng] = raw.split(',').map(Number);
+      el.closest('.route-steps').querySelectorAll('.route-step').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+      const zoom = lat > 55.5 ? 11 : lat < 55.1 ? 13 : 11;
+      map.setView([lat, lng], zoom, { animate: true, duration: 1.2 });
+    });
+  });
+})();
+</script>
+
+<style>
+  .mp {
+    display:flex; align-items:center; justify-content:center;
+    border-radius:50%; font-weight:700; font-family:'Outfit',sans-serif;
+    box-shadow:0 4px 20px rgba(0,0,0,0.4); position:relative;
+    font-size:11px; letter-spacing:0.5px;
+  }
+  .mp-mkad { width:42px; height:42px; font-size:12px; font-weight:800; }
+  .mp-mkad-m4 { background:#fff8ee; border:3px solid #c5a55a; color:#9a7830; }
+  .mp-mkad-m2 { background:#eef8ff; border:3px solid #5db8c8; color:#2a7a8a; }
+  .mp-village { width:52px; height:52px; background:#2d4a2d; border:3px solid #c5a55a; color:#c5a55a; font-size:10px; }
+  .mp-pulse {
+    position:absolute; inset:-9px; border-radius:50%;
+    border:2px solid rgba(197,165,90,0.5);
+    animation:mpulse 2.2s ease-out infinite; pointer-events:none;
+  }
+  @keyframes mpulse { 0%{transform:scale(.75);opacity:1} 100%{transform:scale(1.7);opacity:0} }
+  .mp-wp { border-radius:50%; }
+  .mp-wp-m4 { width:13px; height:13px; background:#c5a55a; border:2px solid #fff; box-shadow:0 2px 6px rgba(197,165,90,0.6); }
+  .mp-wp-m2 { width:13px; height:13px; background:#5db8c8; border:2px solid #fff; box-shadow:0 2px 6px rgba(93,184,200,0.6); }
+  .mp-badge {
+    font-family:'Outfit',sans-serif; font-size:11px; font-weight:600;
+    padding:4px 12px; border-radius:20px; white-space:nowrap; letter-spacing:0.3px;
+    box-shadow:0 2px 12px rgba(0,0,0,0.15);
+  }
+  .mp-badge-m4 { background:rgba(255,250,235,0.96); border:1.5px solid #c5a55a; color:#9a7830; }
+  .mp-badge-m2 { background:rgba(235,250,255,0.96); border:1.5px solid #5db8c8; color:#1e7a8a; }
+  /* Leaflet popup */
+  .leaflet-popup-content { font-family:'Outfit',sans-serif; font-size:13px; }
+  .leaflet-popup-content b { color:#2d4a2d; }
+</style>
+</body>
+</html>
